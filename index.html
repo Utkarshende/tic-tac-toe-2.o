@@ -1,0 +1,245 @@
+<html>
+    <head>
+        <title>
+            Tic Tac Toe
+        </title>
+        <style>
+            body {
+                /* New Dark Background */
+                background-color: #1a1a2e; 
+                font-family: 'Courier New', Courier, monospace;
+                /* Center the entire game */
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                margin: 0;
+            }
+            .body {
+                /* Reduced Board Size */
+                background-color: #583d72; /* Dark Purple */
+                display: flex;
+                flex-direction: row;
+                box-shadow: 10px 10px 2px 0 rgba(109, 213, 237, 0.5); /* Teal Glow */
+                margin: 20px auto; /* Reduced margin */
+                flex-wrap: wrap;
+                height: 300px; /* Reduced Height */
+                width: 300px; /* Reduced Width */
+                border-radius: 15px; /* Smaller radius */
+                padding: 10px; /* Padding for internal space */
+                /* Smooth transition for when the board is interacted with */
+                transition: all 0.5s ease;
+            }
+            .eachbox {
+                /* Sizing for a 3x3 grid inside 300px container (approx 90px per box + margins) */
+                margin: 6px; 
+                height: 60px;
+                width: 60px;
+                border: 2px solid #6dd5ed; /* Teal Border */
+                padding: 12px; /* Reduced padding */
+                border-radius: 10px;
+                display: flex; /* To center the image inside */
+                justify-content: center;
+                align-items: center;
+                transition: 0.3s ease; /* Smooth transition */
+            }
+            .eachbox:hover {
+                transition: 0.3s ease;
+                cursor: pointer;
+                box-shadow: 4px 4px 0 0 rgba(109, 213, 237, 0.5);
+                background-color: #6dd5ed1a; /* Very light teal overlay */
+            }
+            .playerturn {
+                text-align: center;
+                font-size: 24px; /* Reduced size */
+                margin: 20px auto 10px;
+                color: #6dd5ed; /* Teal text */
+                font-weight: bold;
+                transition: color 0.3s; /* Transition for turn change */
+            }
+            .player-div {
+                /* Simplified and reduced size for stats area */
+                height: auto;
+                width: 280px;
+                border: 2px solid #583d72;
+                border-radius: 10px;
+                background-color: #1a1a2e;
+                padding: 10px;
+                margin-top: 30px;
+            }
+            .player-1-2 {
+                color: #6dd5ed; /* Teal player labels */
+                margin: 10px 0;
+                font-size: 18px; /* Reduced size */
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 15px;
+            }
+            .imagestyle {
+                height: 20px; /* Reduced image size */
+                width: 20px;
+                transition: transform 0.3s;
+            }
+            .eachbox img {
+                height: 60px; /* Size of the image inside the box */
+                width: 60px;
+                transition: transform 0.5s; /* Smooth placement */
+            }
+            .hr {
+                height: 1px; /* Thinner line */
+                background-color: #583d72; /* Purple separator */
+                border-radius: 0;
+                border: none;
+                margin: 5px 0;
+            }
+            .tic-tac-toe-img {
+                background-color: transparent;
+                height: 30px; /* Reduced size */
+                width: 30px;
+                transform: rotate(-15deg);
+            }
+        </style>
+    </head>
+    <body>
+        <h1 style="text-align: center;color: #6dd5ed; margin: 20px 0 10px; font-size: 36px;">
+            Tic Tac Toe 
+            <img src="./three-in-a-row.png" class="tic-tac-toe-img">
+        </h1>
+        
+        <p class="playerturn" id="player1">
+            </p>
+        
+        <div class="player-div">
+            <div class="player-1-2">
+                <span>Player 1:</span> <img src="./checked.png" class="imagestyle">
+            </div>
+            <hr class="hr">
+            <div class="player-1-2">
+                <span>Player 2:</span> <img src="./circle.png" class="imagestyle">
+            </div>
+        </div>
+        
+        <div class="body" id="board">
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+            
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+            
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+            <div class="eachbox"></div>
+        </div>
+
+        <button onclick="resetGame()" style="
+            background-color: #583d72;
+            color: #6dd5ed;
+            border: 2px solid #6dd5ed;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        ">
+            Restart Game
+        </button>
+
+        <script>
+            // JS Array remains the same
+            const number = [-1, -1, -1, -1, -1, -1, -1, -1, -1];
+            let turn = 1;
+            let gameActive = true; 
+
+            const playerImage = {
+                1: "checked.png",
+                2: "circle.png",
+            };
+            
+            const winConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]            
+            ];
+
+            function renderBoard() {
+                const numberElement = document.getElementById("board");
+                numberElement.innerHTML = ``;
+                
+                const player1Element = document.getElementById("player1");
+                
+                if (gameActive) {
+                    player1Element.innerHTML = `Turn of Player ${turn}`;
+                    player1Element.style.color = turn === 1 ? '#FF4500' : '#6dd5ed'; 
+                } 
+
+                number.forEach((cellValue, index) => {
+                    const cellImage = cellValue !== -1 ? `<img src="${playerImage[cellValue]}" alt="Player ${cellValue}">` : "";
+
+                    // Note: We use the existing 9 boxes and dynamically add images/click handlers
+                    // The HTML structure above has been simplified to use 9 boxes directly.
+                    numberElement.innerHTML += `
+                        <div class="eachbox" onclick="handleTurn(${index})">
+                            ${cellImage}
+                        </div>`;
+                });
+
+                checkWinner();
+            }
+
+            function handleTurn(cellIndex) {
+                if (number[cellIndex] === -1 && gameActive) {
+                    number[cellIndex] = turn;
+                    turn = turn === 1 ? 2 : 1;
+                    renderBoard();
+                } else if (!gameActive) {
+                    alert("Game is over! Press 'Restart Game' to play again.");
+                } else {
+                    // ALERT ADDED HERE for an invalid move (clicking an occupied box)
+                    alert("Invalid Move: That cell is already taken!");
+                    return;
+                }
+            }
+
+            function checkWinner() {
+                let roundWon = false;
+                let winner = 0;
+                
+                for (let i = 0; i < winConditions.length; i++) {
+                    const [a, b, c] = winConditions[i];
+                    
+                    if (number[a] !== -1 && number[a] === number[b] && number[b] === number[c]) {
+                        roundWon = true;
+                        winner = number[a];
+                        break;
+                    }
+                }
+                
+                if (roundWon) {
+                    document.getElementById("player1").innerHTML = `🎉 Player ${winner} Wins! 🎉`;
+                    document.getElementById("player1").style.color = winner === 1 ? '#FF4500' : '#6dd5ed';
+                    gameActive = false;
+                } else if (!number.includes(-1)) {
+                    document.getElementById("player1").innerHTML = `It's a Draw! 🤝`;
+                    document.getElementById("player1").style.color = '#FFFFFF';
+                    gameActive = false;
+                }
+            }
+            
+            function resetGame() {
+                for (let i = 0; i < number.length; i++) {
+                    number[i] = -1;
+                }
+                turn = 1;
+                gameActive = true;
+                renderBoard();
+            }
+
+            renderBoard();
+        </script>
+    </body>
+</html>
